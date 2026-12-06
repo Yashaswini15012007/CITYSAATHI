@@ -166,8 +166,20 @@ export function LoginPage() {
             </p>
 
             {serverError && (
-              <div className="mt-4">
+              <div className="mt-4 space-y-2">
                 <ErrorState title="Sign in failed" message={serverError} />
+                {serverError.toLowerCase().includes("invalid email/phone or password") && (
+                  <p className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600">
+                    New to this deployment or after a server restart?{" "}
+                    <Link
+                      to="/register"
+                      className="font-semibold text-accent-700 underline underline-offset-2"
+                    >
+                      Create a student account first
+                    </Link>{" "}
+                    and sign in with that email or 10-digit phone number.
+                  </p>
+                )}
               </div>
             )}
 
@@ -179,6 +191,7 @@ export function LoginPage() {
               <InputField
                 label="Email or phone number"
                 placeholder="student@college.edu.in or 9876543210"
+                autoComplete="username"
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
                 leftIcon={<Mail className="h-4 w-4" />}
@@ -189,6 +202,7 @@ export function LoginPage() {
                 label="Password"
                 type={showPassword ? "text" : "password"}
                 placeholder="Enter your password"
+                autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 leftIcon={<Lock className="h-4 w-4" />}

@@ -135,13 +135,14 @@ def test_login_with_email_and_phone_and_invalid_credentials(db_session_factory) 
         assert email_login.status_code == 200
         assert email_login.json()["user"]["email"] == "aarav.sharma@student.edu.in"
 
-        # Login with phone number
-        phone_login = client.post(
-            "/api/auth/login",
-            json={"identifier": "9876543210", "password": "Password123"},
-        )
-        assert phone_login.status_code == 200
-        assert phone_login.json()["access_token"]
+        # Login with phone number (10-digit, leading-zero, and +91 formatted)
+        for phone_variant in ("9876543210", "09876543210", "+91 98765-43210"):
+            phone_login = client.post(
+                "/api/auth/login",
+                json={"identifier": phone_variant, "password": "Password123"},
+            )
+            assert phone_login.status_code == 200
+            assert phone_login.json()["access_token"]
 
 
 def test_protected_routes_profile_update_and_logout(db_session_factory) -> None:

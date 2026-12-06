@@ -16,6 +16,8 @@ def validate_and_normalize_email(value: str) -> str:
 
 def validate_and_normalize_phone(value: str) -> str:
     cleaned = re.sub(r"[\s\-()]+", "", value.strip())
+    if cleaned.startswith("0") and len(cleaned) == 11 and INDIAN_TEN_DIGIT_REGEX.match(cleaned[1:]):
+        return f"+91{cleaned[1:]}"
     if INDIAN_TEN_DIGIT_REGEX.match(cleaned):
         return f"+91{cleaned}"
     if cleaned.startswith("91") and len(cleaned) == 12 and INDIAN_TEN_DIGIT_REGEX.match(cleaned[2:]):
