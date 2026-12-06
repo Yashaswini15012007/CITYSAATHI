@@ -12,7 +12,11 @@ class Settings(BaseSettings):
     debug: bool = True
 
     database_url: str = "sqlite:///./citysaathi.db"
-    cors_origins: str = "http://localhost:8000,http://127.0.0.1:8000,http://localhost:5173,http://127.0.0.1:5173"
+    cors_origins: str = (
+        "http://localhost:8000,http://127.0.0.1:8000,"
+        "http://localhost:5173,http://127.0.0.1:5173,"
+        "https://citysaathi-travel.netlify.app,https://citysaathi.onrender.com"
+    )
 
     jwt_secret_key: str = "dev-only-insecure-secret-change-in-env"
     jwt_algorithm: str = "HS256"

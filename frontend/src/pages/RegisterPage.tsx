@@ -61,6 +61,7 @@ export function RegisterPage() {
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
+    if (submitting) return;
     setServerError(null);
     const nextErrors: Record<string, string> = {};
 

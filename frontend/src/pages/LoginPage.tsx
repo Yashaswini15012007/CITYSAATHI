@@ -48,6 +48,7 @@ export function LoginPage() {
 
   const handleLoginSubmit = async (event: FormEvent) => {
     event.preventDefault();
+    if (submitting) return;
     setServerError(null);
     const nextErrors: Record<string, string> = {};
 
@@ -80,6 +81,7 @@ export function LoginPage() {
 
   const handleForgotSubmit = async (event: FormEvent) => {
     event.preventDefault();
+    if (submitting) return;
     setServerError(null);
     if (!resetIdentifier.trim() || resetIdentifier.trim().length < 3) {
       setErrors({ resetIdentifier: "Enter your registered email or phone." });
@@ -106,6 +108,7 @@ export function LoginPage() {
 
   const handleResetSubmit = async (event: FormEvent) => {
     event.preventDefault();
+    if (submitting) return;
     setServerError(null);
     const nextErrors: Record<string, string> = {};
 
