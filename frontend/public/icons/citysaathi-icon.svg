@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none" role="img" aria-label="CitySaathi App Icon">
+  <rect x="16" y="16" width="480" height="480" rx="116" fill="#12304A" />
+  <rect x="24" y="24" width="464" height="464" rx="108" stroke="#1E476B" stroke-width="4" />
+  <path
+    d="M256 74C174.26 74 108 140.26 108 222C108 308.5 204.6 398.4 242.8 430.5C250.4 436.9 261.6 436.9 269.2 430.5C307.4 398.4 404 308.5 404 222C404 140.26 337.74 74 256 74Z"
+    fill="#0F766E"
+    stroke="#DDF3EF"
+    stroke-width="14"
+    stroke-linejoin="round"
+  />
+  <circle cx="256" cy="218" r="96" fill="#12304A" />
+  <path
+    d="M210 302C210 264 294 258 294 220C294 196 276 184 258 176"
+    stroke="#DDF3EF"
+    stroke-width="28"
+    stroke-linecap="round"
+  />
+  <path
+    d="M210 302C210 264 294 258 294 220C294 196 276 184 258 176"
+    stroke="#FFFFFF"
+    stroke-width="12"
+    stroke-linecap="round"
+  />
+  <path
+    d="M256 130L294 194L256 178L218 194L256 130Z"
+    fill="#F4A340"
+    stroke="#FFFFFF"
+    stroke-width="6"
+    stroke-linejoin="round"
+  />
+</svg>

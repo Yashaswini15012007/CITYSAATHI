@@ -1,0 +1,37 @@
+{
+  "state": "Tamil Nadu",
+  "state_slug": "tamil_nadu",
+  "city_scope": "Chennai Metropolitan Area & Tamil Nadu State",
+  "currency": "INR",
+  "base_fare": 50.0,
+  "included_distance_km": 1.8,
+  "additional_fare_per_km": 25.0,
+  "night_multiplier": 1.5,
+  "night_window": {
+    "start": "22:00",
+    "end": "05:00",
+    "timezone": "Asia/Kolkata"
+  },
+  "waiting_charge_per_minute": 1.0,
+  "rounding_policy": {
+    "mode": "nearest_rupee",
+    "precision": 0,
+    "status": "provisional",
+    "note": "Exact sub-rupee rounding rule is not specified in available G.O. summaries; defaulting provisionally to nearest whole rupee (ROUND_HALF_UP)."
+  },
+  "verification_status": "verified_with_provisional_fields",
+  "provisional_fields": [
+    "rounding_policy"
+  ],
+  "source_reference": "Government of Tamil Nadu, Home (Transport-I) Department G.O. Ms. No. 366 (https://tnsta.gov.in/)",
+  "effective_date": "2026-10-27",
+  "helpline": "1800 425 5430",
+  "ppt_reference_example": {
+    "total_distance_km": 6.0,
+    "included_distance_km": 1.8,
+    "additional_distance_km": 4.2,
+    "estimated_day_fare": 155.0,
+    "sample_driver_quote": 250.0,
+    "sample_excess": 95.0
+  }
+}

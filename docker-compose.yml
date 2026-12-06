@@ -1,0 +1,31 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      ENVIRONMENT: production
+      DEBUG: "false"
+      DATABASE_URL: sqlite:////app/data/citysaathi.db
+      CORS_ORIGINS: http://localhost:8080,http://127.0.0.1:8080
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-replace-with-strong-secret-in-env}
+      MODERATOR_API_KEY: ${MODERATOR_API_KEY:-replace-with-strong-moderator-key}
+      COOKIE_SECURE: "false"
+      COOKIE_SAMESITE: lax
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    volumes:
+      - citysaathi_data:/app/data
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+volumes:
+  citysaathi_data:

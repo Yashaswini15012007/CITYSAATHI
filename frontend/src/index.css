@@ -1,0 +1,35 @@
+@import "leaflet/dist/leaflet.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --cs-navy: #12304a;
+  --cs-teal: #0f766e;
+  --cs-teal-soft: #ddf3ef;
+  --cs-saffron: #f4a340;
+  --cs-bg: #f7f9f8;
+  --cs-surface: #ffffff;
+  --cs-text: #172b3a;
+  --cs-text-muted: #637381;
+  --cs-border: #e3eae8;
+  --cs-success: #21865b;
+  --cs-warning: #d99024;
+  --cs-error: #d9534f;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    overflow-x: hidden;
+  }
+
+  body {
+    background-color: var(--cs-bg);
+    color: var(--cs-text);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+}
