@@ -1263,3 +1263,213 @@ describe("CitySaathi ARRIVE Origin-to-Destination Route Planning", () => {
     ).toBeInTheDocument();
   });
 });
+
+describe("CitySaathi Competition-Ready Student Travel Companion", () => {
+  const spies: Array<{ mockRestore: () => void }> = [];
+
+  afterEach(() => {
+    while (spies.length > 0) {
+      spies.pop()?.mockRestore();
+    }
+  });
+
+  it("renders dashboard welcome section, real DB travel stats, all feature Explore links, and 11 sidebar routes", async () => {
+    spies.push(
+      vi.spyOn(apiClient, "get").mockImplementation(async (url: string) => {
+        if (url === "/api/health") {
+          return { data: { status: "healthy" } };
+        }
+        if (url === "/api/dashboard") {
+          return {
+            data: {
+              student: {
+                full_name: "Aarav Sharma",
+                email: "aarav@student.edu.in",
+                phone_number: "+919876543210",
+                college: "Anna University",
+                home_state: "Bihar",
+                preferred_language: "Hindi",
+                target_city: "Chennai",
+              },
+              welcome_message: "Welcome to Chennai, Aarav!",
+              saved_locations_count: 4,
+              saved_locations: [
+                {
+                  id: 1,
+                  user_id: 1,
+                  name: "Anna University Hostel",
+                  category: "Hostel",
+                  address: "Guindy, Chennai",
+                  latitude: 13.0108,
+                  longitude: 80.2354,
+                  notes: null,
+                  created_at: "2026-12-01T10:00:00Z",
+                  updated_at: "2026-12-01T10:00:00Z",
+                },
+              ],
+              recent_journeys: [],
+              first_week: {
+                total_tasks: 5,
+                completed_tasks: 2,
+                completion_percent: 40,
+                tasks: [],
+              },
+              parent_sharing: {
+                is_active: true,
+                guardian_name: "Meera Sharma",
+                last_checkpoint: "Near T. Nagar",
+                share_token: "live-token-123",
+                destination: "Anna University",
+              },
+              travel_stats: {
+                total_trips: 7,
+                completed_trips: 5,
+                active_journeys: 1,
+                total_distance_km: 48.5,
+                talk_translations_count: 12,
+                overcharge_reports_count: 2,
+                community_reports_count: 19,
+              },
+            },
+          };
+        }
+        return { data: MOCK_SESSION };
+      })
+    );
+
+    renderAtRoute("/dashboard");
+
+    expect(await screen.findByText(/Welcome to Chennai, Aarav!/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Aarav Sharma/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/Trips Logged/i)).toBeInTheDocument();
+    expect(screen.getByText(/Distance Planned/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Saved Places/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/Driver Translations/i)).toBeInTheDocument();
+
+    expect(screen.getByRole("link", { name: /Explore ARRIVE/i })).toHaveAttribute("href", "/arrive");
+    expect(screen.getByRole("link", { name: /Explore RIDE/i })).toHaveAttribute("href", "/ride");
+    expect(screen.getByRole("link", { name: /Explore TALK/i })).toHaveAttribute("href", "/talk");
+    expect(screen.getByRole("link", { name: /Explore Fare Checker/i })).toHaveAttribute(
+      "href",
+      "/fare-checker"
+    );
+    expect(screen.getByRole("link", { name: /Explore Overcharge Map/i })).toHaveAttribute(
+      "href",
+      "/heatmap"
+    );
+
+    const sidebar = screen.getByRole("complementary");
+    const expectedSidebarRoutes = [
+      "/dashboard",
+      "/arrive",
+      "/ride",
+      "/fare-checker",
+      "/talk",
+      "/parent-tracking",
+      "/heatmap",
+      "/saved-places",
+      "/trip-history",
+      "/profile",
+      "/settings",
+    ];
+    for (const route of expectedSidebarRoutes) {
+      const link = within(sidebar)
+        .getAllByRole("link")
+        .find((el) => el.getAttribute("href") === route);
+      expect(link).toBeTruthy();
+    }
+  });
+
+  it("shows API Offline · Retry when /api/health fails and API Online only when healthy", async () => {
+    let healthy = false;
+    spies.push(
+      vi.spyOn(apiClient, "get").mockImplementation(async (url: string) => {
+        if (url === "/api/health") {
+          if (!healthy) {
+            throw new Error("Backend unreachable");
+          }
+          return { data: { status: "healthy" } };
+        }
+        if (url === "/api/dashboard") {
+          return {
+            data: {
+              student: {
+                full_name: "Aarav Sharma",
+                email: "aarav@student.edu.in",
+                phone_number: "+919876543210",
+                college: "Anna University",
+                home_state: "Bihar",
+                preferred_language: "Hindi",
+                target_city: "Chennai",
+              },
+              welcome_message: "Welcome to Chennai, Aarav!",
+              saved_locations_count: 0,
+              saved_locations: [],
+              recent_journeys: [],
+              first_week: {
+                total_tasks: 5,
+                completed_tasks: 0,
+                completion_percent: 0,
+                tasks: [],
+              },
+              parent_sharing: {
+                is_active: false,
+                guardian_name: null,
+                last_checkpoint: null,
+                share_token: null,
+                destination: null,
+              },
+              travel_stats: {
+                total_trips: 0,
+                completed_trips: 0,
+                active_journeys: 0,
+                total_distance_km: 0,
+                talk_translations_count: 0,
+                overcharge_reports_count: 0,
+                community_reports_count: 0,
+              },
+            },
+          };
+        }
+        return { data: MOCK_SESSION };
+      })
+    );
+
+    renderAtRoute("/dashboard");
+
+    const retryBtn = await screen.findByRole("button", { name: /API Offline · Retry/i });
+    expect(retryBtn).toBeInTheDocument();
+    expect(screen.queryByText(/API Online/i)).not.toBeInTheDocument();
+
+    healthy = true;
+    fireEvent.click(retryBtn);
+
+    expect(await screen.findByText(/API Online/i)).toBeInTheDocument();
+  });
+
+  it("shows consent guarantees and 24x7 emergency assistance on Parent Arrival Buddy", async () => {
+    spies.push(
+      vi.spyOn(apiClient, "get").mockImplementation(async (url: string) => {
+        if (url === "/api/health") return { data: { status: "healthy" } };
+        if (url === "/api/tracking/status") return { data: { active_session: MOCK_ACTIVE_SHARE } };
+        if (url === "/api/journeys") return { data: [] };
+        return { data: MOCK_SESSION };
+      })
+    );
+
+    renderAtRoute("/parent-tracking");
+
+    expect(await screen.findByText(/Consent & Privacy Guarantees/i)).toBeInTheDocument();
+    expect(screen.getByText(/24×7 Emergency Assistance/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /112/i })).toHaveAttribute("href", "tel:112");
+    expect(screen.getByRole("link", { name: /1800 425 5430/i })).toHaveAttribute(
+      "href",
+      "tel:18004255430"
+    );
+    expect(screen.getByRole("link", { name: /108/i })).toHaveAttribute("href", "tel:108");
+    expect(screen.getByRole("link", { name: /139/i })).toHaveAttribute("href", "tel:139");
+    expect(
+      screen.getByRole("button", { name: /Copy Safety Alert & GPS Summary/i })
+    ).toBeInTheDocument();
+  });
+});

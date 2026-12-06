@@ -145,6 +145,18 @@ class ParentSharingSummary(BaseModel):
     is_active: bool
     guardian_name: str | None = None
     last_checkpoint: str | None = None
+    share_token: str | None = None
+    destination: str | None = None
+
+
+class TravelStatisticsSummary(BaseModel):
+    total_trips: int
+    completed_trips: int
+    active_journeys: int
+    total_distance_km: float
+    talk_translations_count: int
+    overcharge_reports_count: int
+    community_reports_count: int
 
 
 class DashboardStudentSummary(BaseModel):
@@ -165,3 +177,4 @@ class DashboardResponse(BaseModel):
     recent_journeys: list[TripResponse]
     first_week: FirstWeekSummaryResponse
     parent_sharing: ParentSharingSummary
+    travel_stats: TravelStatisticsSummary

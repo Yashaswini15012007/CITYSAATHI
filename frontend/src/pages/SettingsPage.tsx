@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ErrorState } from "@/components/ErrorState";
 import { LoadingIndicator } from "@/components/LoadingIndicator";
 import { PrimaryButton } from "@/components/PrimaryButton";
+import { SecondaryButton } from "@/components/SecondaryButton";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useAppContext } from "@/hooks/useAppContext";
 import { useHealthCheck } from "@/hooks/useHealthCheck";
@@ -28,7 +29,7 @@ function loadSavedPreferences(): { fareAlerts: boolean; tamilPhonetics: boolean 
 
 export function SettingsPage() {
   const { activeCity, setActiveCity } = useAppContext();
-  const { data: health, loading, error } = useHealthCheck();
+  const { data: health, loading, error, refresh } = useHealthCheck();
   const { showToast } = useToast();
   const [fareAlerts, setFareAlerts] = useState(() => loadSavedPreferences().fareAlerts);
   const [tamilPhonetics, setTamilPhonetics] = useState(
@@ -114,15 +115,24 @@ export function SettingsPage() {
         </div>
 
         <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-soft">
-          <h2 className="text-base font-semibold text-navy-900">
-            Backend Connectivity (/api/health)
-          </h2>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-base font-semibold text-navy-900">
+              Backend Connectivity (/api/health)
+            </h2>
+            <SecondaryButton
+              className="min-h-[34px] px-3 py-1 text-xs"
+              onClick={refresh}
+            >
+              Re-check API
+            </SecondaryButton>
+          </div>
           {loading ? (
             <LoadingIndicator label="Connecting to FastAPI backend..." />
           ) : error ? (
             <ErrorState
               title="Backend API unreachable"
               message={error}
+              onRetry={refresh}
             />
           ) : (
             <div className="space-y-2 rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 text-sm">

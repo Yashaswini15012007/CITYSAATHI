@@ -218,9 +218,75 @@ class CompanionRepository:
         self.db.refresh(record)
         return record
 
-    # --- Parent Tracking Status ---
+    # --- Parent Tracking Status & Real Aggregated Travel Statistics ---
     def get_parent_tracking_status(self, user_id: int) -> ParentTrackingStatus | None:
         stmt = select(ParentTrackingStatus).where(
             ParentTrackingStatus.user_id == user_id
         )
         return self.db.scalar(stmt)
+
+    def get_travel_statistics(self, user_id: int) -> dict[str, int | float]:
+        from sqlalchemy import func
+        from app.models.heatmap import OverchargeReport
+        from app.models.journey import Journey
+        from app.models.talk import TalkMessage
+
+        total_trips = int(
+            self.db.scalar(
+                select(func.count(TripHistory.id)).where(TripHistory.user_id == user_id)
+            )
+            or 0
+        )
+        completed_trips = int(
+            self.db.scalar(
+                select(func.count(TripHistory.id)).where(
+                    TripHistory.user_id == user_id,
+                    TripHistory.journey_status == "Completed",
+                )
+            )
+            or 0
+        )
+        active_journeys = int(
+            self.db.scalar(
+                select(func.count(Journey.id)).where(
+                    Journey.user_id == user_id,
+                    Journey.journey_status.in_(["Planned", "In Progress"]),
+                )
+            )
+            or 0
+        )
+        total_distance_km = float(
+            self.db.scalar(
+                select(func.coalesce(func.sum(Journey.distance_km), 0.0)).where(
+                    Journey.user_id == user_id,
+                    Journey.journey_status != "Cancelled",
+                )
+            )
+            or 0.0
+        )
+        talk_translations_count = int(
+            self.db.scalar(
+                select(func.count(TalkMessage.id)).where(TalkMessage.user_id == user_id)
+            )
+            or 0
+        )
+        overcharge_reports_count = int(
+            self.db.scalar(
+                select(func.count(OverchargeReport.id)).where(
+                    OverchargeReport.user_id == user_id
+                )
+            )
+            or 0
+        )
+        community_reports_count = int(
+            self.db.scalar(select(func.count(OverchargeReport.id))) or 0
+        )
+        return {
+            "total_trips": total_trips,
+            "completed_trips": completed_trips,
+            "active_journeys": active_journeys,
+            "total_distance_km": round(total_distance_km, 2),
+            "talk_translations_count": talk_translations_count,
+            "overcharge_reports_count": overcharge_reports_count,
+            "community_reports_count": community_reports_count,
+        }

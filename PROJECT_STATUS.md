@@ -1,6 +1,6 @@
 # CitySaathi — Project Status
 
-**Last Updated:** 2026-11-30  
+**Last Updated:** 2026-12-06  
 **Tagline:** *Your city may be new, but travelling shouldn't be difficult.*
 
 ---
@@ -67,6 +67,16 @@
 - **Master Vector Icon:** `branding/citysaathi-icon-master.svg`, `frontend/public/icons/citysaathi-icon.svg`, `frontend/public/favicon.svg`.
 - **Raster Web & PWA Assets:** `frontend/public/icons/app-icon-1024.png`, `pwa-512x512.png`, `pwa-192x192.png`, `pwa-maskable-512x512.png`, `apple-touch-icon.png`, `favicon-32x32.png`, `favicon.ico`, linked via `frontend/index.html` and `frontend/public/manifest.webmanifest`.
 - **Android Adaptive & Launcher Resources:** Generated under `android/res/` (`mipmap-mdpi` through `mipmap-xxxhdpi` `ic_launcher.png`, `ic_launcher_round.png`, `ic_launcher_foreground.png`, `values/ic_launcher_background.xml`, and `mipmap-anydpi-v26/`). *(Note: generated as standard Android resource assets; physical Android APK packaging/installation was not tested here.)*
+
+---
+
+## Student Travel Companion UI & Real DB Integration Upgrade (2026-12-06)
+
+- **Backend Real Travel Statistics & Live Parent Sync:** Added `TravelStatisticsSummary` (`total_trips`, `completed_trips`, `active_journeys`, `total_distance_km`, `talk_translations_count`, `overcharge_reports_count`, `community_reports_count`) computed directly from SQLite (`TripHistory`, `Journey`, `TalkMessage`, `OverchargeReport`), and synced `DashboardResponse.parent_sharing` with live `ParentShareSession` records (`share_token`, `destination`, active status).
+- **Dashboard & Module Navigation:** Upgraded `DashboardPage.tsx` with teal-and-white hero styling, student context badges, 4 DB-backed KPI cards (`Trips Logged`, `Distance Planned`, `Saved Places`, `Driver Translations`), clickable Chennai emergency helplines, and `FeatureCard.tsx` cards (`Explore ARRIVE`, `Explore RIDE`, `Explore TALK`, `Explore Fare Checker`, `Explore Overcharge Map`).
+- **Parent Buddy Consent & Emergency Assistance:** Added `Consent & Privacy Guarantees`, native/copy link sharing, `24×7 Emergency Assistance` (`tel:112`, `tel:18004255430`, `tel:108`, `tel:139`), and **Copy Safety Alert & GPS Summary** in `ParentTrackingPage.tsx` plus read-only safety context in `PublicParentTrackPage.tsx`.
+- **Honest API Health & Error Recovery:** Updated `useHealthCheck.ts` and `AppHeader.tsx` to re-probe `/api/health` on focus/online/`30s` intervals, display `API Offline · Retry` when unreachable (and `API Online` strictly when `status === "healthy"`), and wired retry actions on `SettingsPage.tsx` and `FareCheckerPage.tsx`.
+- **Verification Results (2026-12-06):** Backend `pytest` `41 passed, 1 warning in 26.12s`; Frontend Vitest `18 passed (18)` in `7.12s`; `eslint .` (`0` errors), `tsc --noEmit` (`0` errors), `vite build` (`✓ built in 11.29s`); live E2E HTTP checks passed across `/api/health`, `/api/dashboard` (`travel_stats` + Parent Buddy live sync), `/api/journeys/plan`, `/api/transport/live/overview`, `/api/fare/calculate`, `/api/talk/status`, `/api/heatmap/reports`, and all `11` SPA routes on `http://127.0.0.1:8001`. Live Chrome DevTools interactive UI inspection could not attach (`DevToolsActivePort` not active).
 
 ---
 

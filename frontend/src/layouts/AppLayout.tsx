@@ -24,7 +24,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           <p className="font-medium text-navy-700">
             CitySaathi &mdash; Your city may be new, but travelling shouldn&apos;t be difficult.
           </p>
-          <p>Innovate India 2026 &middot; UI/UX Foundation</p>
+          <p>Chennai Student Edition &middot; Real-Time Transit, Fares &amp; Safety</p>
         </div>
       </footer>
 

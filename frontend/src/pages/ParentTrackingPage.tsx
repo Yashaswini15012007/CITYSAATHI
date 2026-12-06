@@ -3,8 +3,11 @@ import {
   CheckCircle2,
   Copy,
   ExternalLink,
+  Lock,
   LocateFixed,
+  PhoneCall,
   Share2,
+  ShieldAlert,
   ShieldCheck,
   Square,
 } from "lucide-react";
@@ -249,6 +252,44 @@ export function ParentTrackingPage() {
     }
   };
 
+  const handleNativeShare = async () => {
+    if (!fullShareUrl) return;
+    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+      try {
+        await navigator.share({
+          title: `${displayName}'s CitySaathi Arrival Tracking`,
+          text: `Track my Chennai arrival from ${session?.starting_point || startingPoint} to ${session?.destination || destination}:`,
+          url: fullShareUrl,
+        });
+        return;
+      } catch {
+        // Fallback to copy if user dismissed native share sheet
+      }
+    }
+    await handleCopyLink();
+  };
+
+  const handleCopySafetyAlert = async () => {
+    const coordsText =
+      session?.latest_lat && session?.latest_lng
+        ? `Current GPS: ${session.latest_lat.toFixed(5)}, ${session.latest_lng.toFixed(5)} (${session.latest_location_label || "Checkpoint"}).`
+        : "No live GPS checkpoint captured yet.";
+    const linkText = fullShareUrl ? ` Live read-only link: ${fullShareUrl}` : "";
+    const msg = `CitySaathi Safety Update — ${displayName} travelling from ${
+      session?.starting_point || startingPoint
+    } to ${session?.destination || destination}. ${coordsText}${linkText}`.trim();
+    try {
+      await navigator.clipboard.writeText(msg);
+      showToast({
+        tone: "success",
+        title: "Emergency message copied",
+        message: "Ready to paste in WhatsApp or SMS to a parent or helpline.",
+      });
+    } catch {
+      showToast({ tone: "info", title: "Safety message", message: msg });
+    }
+  };
+
   if (loading) {
     return <LoadingIndicator label="Loading Parent Arrival Buddy..." />;
   }
@@ -424,6 +465,13 @@ export function ParentTrackingPage() {
                     >
                       Copy Link
                     </SecondaryButton>
+                    <SecondaryButton
+                      className="min-h-[36px] px-3 py-1.5 text-xs"
+                      onClick={handleNativeShare}
+                      leftIcon={<Share2 className="h-3.5 w-3.5" />}
+                    >
+                      Share Link
+                    </SecondaryButton>
                     <Link to={session.share_path}>
                       <SecondaryButton
                         className="min-h-[36px] px-3 py-1.5 text-xs"
@@ -515,6 +563,76 @@ export function ParentTrackingPage() {
             }
             heightClassName="h-72 sm:h-80 lg:h-[420px]"
           />
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2.5 rounded-2xl border border-accent-600/20 bg-accent-50/35 p-4">
+              <div className="flex items-center gap-2 text-accent-700">
+                <Lock className="h-4 w-4" />
+                <h2 className="text-sm font-semibold text-navy-900">
+                  Consent &amp; Privacy Guarantees
+                </h2>
+              </div>
+              <ul className="space-y-1.5 text-xs text-slate-700">
+                <li>1. Opt-in checkbox is required before creating any tracking link.</li>
+                <li>2. Parent links use 256-bit unguessable tokens and expire automatically.</li>
+                <li>3. Email, phone number, and college account details stay completely hidden.</li>
+                <li>4. Pressing Stop Sharing or Complete wipes retained coordinates immediately.</li>
+              </ul>
+            </div>
+
+            <div className="space-y-2.5 rounded-2xl border border-rose-200 bg-rose-50/40 p-4">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-rose-700">
+                  <ShieldAlert className="h-4 w-4" />
+                  <h2 className="text-sm font-semibold text-navy-900">
+                    24×7 Emergency Assistance
+                  </h2>
+                </div>
+                <StatusBadge label="Quick SOS" tone="error" />
+              </div>
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                <a
+                  href="tel:112"
+                  className="flex items-center justify-between rounded-xl border border-rose-200 bg-white px-3 py-2 font-semibold text-navy-900 hover:bg-rose-50"
+                >
+                  <span>Police SOS</span>
+                  <span className="inline-flex items-center gap-1 text-rose-700">
+                    <PhoneCall className="h-3.5 w-3.5" />
+                    112
+                  </span>
+                </a>
+                <a
+                  href="tel:18004255430"
+                  className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2 font-semibold text-navy-900 hover:bg-slate-50"
+                >
+                  <span>Auto Help</span>
+                  <span className="text-accent-700">1800 425 5430</span>
+                </a>
+                <a
+                  href="tel:108"
+                  className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2 font-semibold text-navy-900 hover:bg-slate-50"
+                >
+                  <span>Medical</span>
+                  <span className="text-accent-700">108</span>
+                </a>
+                <a
+                  href="tel:139"
+                  className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2 font-semibold text-navy-900 hover:bg-slate-50"
+                >
+                  <span>Railway</span>
+                  <span className="text-accent-700">139</span>
+                </a>
+              </div>
+              <SecondaryButton
+                fullWidth
+                className="min-h-[38px] text-xs"
+                onClick={handleCopySafetyAlert}
+                leftIcon={<Copy className="h-3.5 w-3.5 text-rose-600" />}
+              >
+                Copy Safety Alert &amp; GPS Summary
+              </SecondaryButton>
+            </div>
+          </div>
         </div>
       </div>
 

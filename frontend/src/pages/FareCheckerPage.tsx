@@ -204,7 +204,15 @@ export function FareCheckerPage() {
         </div>
       )}
 
-      {error && <ErrorState title="Calculation issue" message={error} />}
+      {error && (
+        <ErrorState
+          title="Calculation issue"
+          message={error}
+          onRetry={() =>
+            runCalculation(distanceKm, journeyDate, journeyTime, quotedFare, selectedState)
+          }
+        />
+      )}
 
       <div className="grid gap-6 lg:grid-cols-5">
         <form

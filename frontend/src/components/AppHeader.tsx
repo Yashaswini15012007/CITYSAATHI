@@ -12,7 +12,7 @@ import { APP_NAV_ITEMS } from "@/utils/navigation";
 export function AppHeader() {
   const { activeCity } = useAppContext();
   const { isAuthenticated, profile, logout } = useAuth();
-  const { data: health, loading } = useHealthCheck();
+  const { data: health, loading, refresh } = useHealthCheck();
   const { showToast } = useToast();
   const navigate = useNavigate();
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -52,13 +52,20 @@ export function AppHeader() {
             {profile?.target_city || activeCity}
           </span>
 
-          <div className="hidden md:block">
+          <div className="hidden sm:block">
             {loading ? (
-              <StatusBadge label="API checking" tone="neutral" withDot />
+              <StatusBadge label="API Checking..." tone="neutral" withDot />
             ) : health ? (
               <StatusBadge label="API Online" tone="success" withDot />
             ) : (
-              <StatusBadge label="API Offline" tone="warning" withDot />
+              <button
+                type="button"
+                onClick={refresh}
+                title="Click to re-check backend health"
+                className="rounded-full"
+              >
+                <StatusBadge label="API Offline · Retry" tone="error" withDot />
+              </button>
             )}
           </div>
 

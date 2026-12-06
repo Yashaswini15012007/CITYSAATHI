@@ -214,6 +214,10 @@ def test_first_week_progress_trips_and_dashboard_aggregation(
         assert body["recent_journeys"][0]["journey_status"] == "Completed"
         assert body["first_week"]["completed_tasks"] == 2
         assert body["parent_sharing"]["is_active"] is False
+        assert body["travel_stats"]["total_trips"] == 1
+        assert body["travel_stats"]["completed_trips"] == 1
+        assert body["travel_stats"]["active_journeys"] == 0
+        assert body["travel_stats"]["total_distance_km"] == 0.0
 
         with db_session_factory() as db:
             assert len(db.scalars(select(TripHistory)).all()) == 1

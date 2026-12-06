@@ -163,6 +163,18 @@ export interface ParentSharingSummary {
   is_active: boolean;
   guardian_name: string | null;
   last_checkpoint: string | null;
+  share_token?: string | null;
+  destination?: string | null;
+}
+
+export interface TravelStatisticsSummary {
+  total_trips: number;
+  completed_trips: number;
+  active_journeys: number;
+  total_distance_km: number;
+  talk_translations_count: number;
+  overcharge_reports_count: number;
+  community_reports_count: number;
 }
 
 export interface DashboardStudentSummary {
@@ -183,6 +195,7 @@ export interface DashboardSummary {
   recent_journeys: TripRecord[];
   first_week: FirstWeekSummary;
   parent_sharing: ParentSharingSummary;
+  travel_stats?: TravelStatisticsSummary;
 }
 
 export type ArrivalMode =

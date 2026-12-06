@@ -10,6 +10,7 @@ import {
   MapPin,
   MessageSquare,
   PhoneCall,
+  Route,
   ShieldCheck,
 } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -19,6 +20,7 @@ import { ErrorState } from "@/components/ErrorState";
 import { FeatureCard } from "@/components/FeatureCard";
 import { LoadingIndicator } from "@/components/LoadingIndicator";
 import { MapContainer, type MapMarker } from "@/components/MapContainer";
+import { PrimaryButton } from "@/components/PrimaryButton";
 import { SecondaryButton } from "@/components/SecondaryButton";
 import { StatusBadge, type BadgeTone } from "@/components/StatusBadge";
 import { FirstWeekCompanion } from "@/features/firstWeek/FirstWeekCompanion";
@@ -38,13 +40,13 @@ const STATUS_TONE: Record<JourneyStatus, BadgeTone> = {
 
 const QUICK_LINKS = [
   { to: "/arrive", label: "Plan Arrival" },
-  { to: "/ride", label: "Find Bus" },
+  { to: "/ride", label: "Find Bus (RIDE)" },
   { to: "/fare-checker", label: "Check Auto Fare" },
-  { to: "/talk", label: "Driver Phrases" },
-  { to: "/saved-places", label: "Saved Places" },
-  { to: "/trip-history", label: "Trip History" },
+  { to: "/talk", label: "Driver Phrases (TALK)" },
   { to: "/parent-tracking", label: "Parent Buddy" },
   { to: "/heatmap", label: "Overcharge Map" },
+  { to: "/saved-places", label: "Saved Places" },
+  { to: "/trip-history", label: "Trip History" },
 ];
 
 export function DashboardPage() {
@@ -150,20 +152,41 @@ export function DashboardPage() {
     );
   }
 
+  const stats = dashboard.travel_stats ?? {
+    total_trips: dashboard.recent_journeys.length,
+    completed_trips: dashboard.recent_journeys.filter(
+      (t) => t.journey_status === "Completed"
+    ).length,
+    active_journeys: dashboard.recent_journeys.filter(
+      (t) => t.journey_status === "Planned" || t.journey_status === "In Progress"
+    ).length,
+    total_distance_km: 0,
+    talk_translations_count: 0,
+    overcharge_reports_count: 0,
+    community_reports_count: 0,
+  };
+
+  const firstName = dashboard.student.full_name.split(" ")[0] || "Student";
+
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-soft sm:p-6">
+      {/* Teal & White Welcome Hero */}
+      <section className="rounded-2xl border border-accent-600/25 bg-gradient-to-br from-white via-accent-50/45 to-white p-5 shadow-card sm:p-6">
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
           <div className="flex items-start gap-3.5">
-            <BrandMark size="lg" className="hidden sm:block" />
-            <div className="space-y-1.5">
+            <BrandMark size="lg" className="hidden shrink-0 sm:block" />
+            <div className="min-w-0 space-y-2">
               <div className="flex flex-wrap items-center gap-2">
                 <StatusBadge
-                  label={`Location: ${coordsLabel || dashboard.student.target_city}`}
+                  label={`City: ${coordsLabel || dashboard.student.target_city}`}
                   tone="info"
                   withDot
                 />
                 <StatusBadge label={dashboard.student.college} tone="neutral" />
+                <StatusBadge
+                  label={`Lang: ${dashboard.student.preferred_language}`}
+                  tone="neutral"
+                />
                 <StatusBadge
                   label={
                     dashboard.parent_sharing.is_active
@@ -174,19 +197,26 @@ export function DashboardPage() {
                   withDot
                 />
               </div>
-              <h1 className="text-xl font-bold text-navy-900 sm:text-2xl">
-                {dashboard.student.full_name}
+              <h1 className="text-xl font-bold tracking-tight text-navy-900 sm:text-2xl">
+                Welcome back, {firstName}
               </h1>
-              <p className="text-sm text-slate-500">{dashboard.welcome_message}</p>
+              <p className="text-sm leading-relaxed text-slate-600">
+                {dashboard.welcome_message}
+              </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <Link to="/arrive">
+              <PrimaryButton leftIcon={<Compass className="h-4 w-4" />}>
+                Plan Arrival
+              </PrimaryButton>
+            </Link>
             <SecondaryButton
               onClick={handleDetectLocation}
               leftIcon={<LocateFixed className="h-4 w-4 text-accent-600" />}
             >
-              {coordsLabel ? "Refresh GPS" : "Detect Location"}
+              {coordsLabel ? "Refresh GPS" : "Detect GPS"}
             </SecondaryButton>
             <Link to="/parent-tracking">
               <SecondaryButton
@@ -198,12 +228,12 @@ export function DashboardPage() {
           </div>
         </div>
 
-        <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-200 pt-4">
+        <div className="mt-4 flex flex-wrap gap-2 border-t border-accent-600/15 pt-4">
           {QUICK_LINKS.map((item) => (
             <Link
               key={item.to}
               to={item.to}
-              className="inline-flex min-h-[34px] items-center rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-navy-800 transition-colors hover:border-saffron-500 hover:bg-accent-50 hover:text-accent-700"
+              className="inline-flex min-h-[34px] items-center rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-navy-800 transition-colors hover:border-accent-600 hover:bg-accent-50 hover:text-accent-700"
             >
               {item.label}
             </Link>
@@ -211,67 +241,151 @@ export function DashboardPage() {
         </div>
       </section>
 
+      {/* Real Database Travel Statistics */}
+      <section aria-label="Travel statistics" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <Link
+          to="/trip-history"
+          className="rounded-2xl border border-slate-200 bg-white p-4 shadow-soft transition-colors hover:border-accent-600/40"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Trips Logged
+            </span>
+            <History className="h-4 w-4 text-accent-600" />
+          </div>
+          <p className="mt-2 text-2xl font-bold text-navy-900">{stats.total_trips}</p>
+          <p className="mt-0.5 text-xs text-slate-600">
+            {stats.completed_trips} completed journey(s)
+          </p>
+        </Link>
+
+        <Link
+          to="/arrive"
+          className="rounded-2xl border border-slate-200 bg-white p-4 shadow-soft transition-colors hover:border-accent-600/40"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Distance Planned
+            </span>
+            <Route className="h-4 w-4 text-accent-600" />
+          </div>
+          <p className="mt-2 text-2xl font-bold text-navy-900">
+            {stats.total_distance_km} km
+          </p>
+          <p className="mt-0.5 text-xs text-slate-600">
+            {stats.active_journeys} active ARRIVE route(s)
+          </p>
+        </Link>
+
+        <Link
+          to="/saved-places"
+          className="rounded-2xl border border-slate-200 bg-white p-4 shadow-soft transition-colors hover:border-accent-600/40"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Saved Places
+            </span>
+            <Bookmark className="h-4 w-4 text-accent-600" />
+          </div>
+          <p className="mt-2 text-2xl font-bold text-navy-900">
+            {dashboard.saved_locations_count}
+          </p>
+          <p className="mt-0.5 text-xs text-slate-600">
+            Hostel, college &amp; hub pins
+          </p>
+        </Link>
+
+        <Link
+          to="/talk"
+          className="rounded-2xl border border-slate-200 bg-white p-4 shadow-soft transition-colors hover:border-accent-600/40"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Driver Translations
+            </span>
+            <MessageSquare className="h-4 w-4 text-saffron-600" />
+          </div>
+          <p className="mt-2 text-2xl font-bold text-navy-900">
+            {stats.talk_translations_count}
+          </p>
+          <p className="mt-0.5 text-xs text-slate-600">
+            {stats.overcharge_reports_count} safety report(s) filed
+          </p>
+        </Link>
+      </section>
+
+      {/* Core Travel & Safety Modules */}
       <section className="space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-base font-semibold text-navy-900">
-            Core Travel Modules
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-base font-bold text-navy-900">
+            Core Travel &amp; Safety Modules
           </h2>
-          <span className="text-xs font-medium text-slate-500">
-            ARRIVE · RIDE · TALK
+          <span className="text-xs font-semibold text-accent-700">
+            Real-Time Navigation &middot; Official Tariffs &middot; Driver Assist
           </span>
         </div>
         <div className="grid gap-4 md:grid-cols-3">
           <FeatureCard
             title="ARRIVE"
             subtitle="Smart Journey Planner"
-            description="Plan arrival routes from railway stations, bus terminals, and the airport."
+            description="Calculate real OSRM road, bicycle, walking, and GTFS transit routes from stations or GPS."
             to="/arrive"
             icon={Compass}
             badgeText="Navigation"
             badgeTone="info"
             accent="teal"
+            statText={`${stats.active_journeys} active · ${stats.total_distance_km} km saved`}
+            ctaLabel="Explore ARRIVE"
           />
           <FeatureCard
             title="RIDE"
-            subtitle="Chennai Bus Finder"
-            description="Find MTC buses, nearby stops, and feeder connections across Chennai."
+            subtitle="Live Chennai MTC Buses"
+            description="Track third-party live MTC buses, view trip predictions, and search 1,120+ static GTFS routes."
             to="/ride"
             icon={Bus}
-            badgeText="Transit"
+            badgeText="Live Transit"
             badgeTone="success"
-            accent="blue"
+            accent="teal"
+            statText="Reclaim Chennai RT + GTFS"
+            ctaLabel="Explore RIDE"
           />
           <FeatureCard
             title="TALK"
-            subtitle="AI Driver Communication"
-            description="Translate local directions and fare phrases clearly with drivers."
+            subtitle="Driver Communication & TTS"
+            description="Translate English, Telugu, or Hindi to spoken Chennai Tamil audio with editable driver cards."
             to="/talk"
             icon={MessageSquare}
-            badgeText="Tamil Assist"
+            badgeText="Tamil Audio"
             badgeTone="warning"
             accent="saffron"
+            statText={`${stats.talk_translations_count} phrase(s) in history`}
+            ctaLabel="Explore TALK"
           />
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           <FeatureCard
             title="Auto Fare Checker"
             subtitle="Tamil Nadu Tariff Engine"
-            description="Verify driver quotes against official G.O. Ms. No. 366 tariff rules."
+            description="Verify driver fare quotes using deterministic G.O. Ms. No. 366 day/night tariff math."
             to="/fare-checker"
             icon={Calculator}
             badgeText="Tariff Tool"
             badgeTone="neutral"
             accent="blue"
+            statText="₹50 min · ₹25/extra km · 1.5x night"
+            ctaLabel="Explore Fare Checker"
           />
           <FeatureCard
-            title="Overcharge Heatmap"
+            title="Overcharge Map"
             subtitle="Chennai Safety Alerts"
-            description="Inspect crowdsourced fare inflation hotspots and submit anonymized reports."
+            description="Inspect anonymized hotspot clusters and log unverified fare reports safely."
             to="/heatmap"
             icon={Flame}
-            badgeText="Safety"
+            badgeText="Safety Map"
             badgeTone="warning"
             accent="saffron"
+            statText={`${stats.community_reports_count} community report(s)`}
+            ctaLabel="Explore Overcharge Map"
           />
         </div>
       </section>
@@ -284,7 +398,7 @@ export function DashboardPage() {
 
       <section className="grid gap-6 lg:grid-cols-2">
         <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-soft">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Bookmark className="h-4 w-4 text-accent-600" />
               <h2 className="text-base font-semibold text-navy-900">
@@ -293,7 +407,7 @@ export function DashboardPage() {
             </div>
             <Link
               to="/saved-places"
-              className="text-xs font-semibold text-brand-600 hover:underline"
+              className="text-xs font-semibold text-accent-700 hover:underline"
             >
               Manage all &rarr;
             </Link>
@@ -335,7 +449,7 @@ export function DashboardPage() {
                         ? `&destLat=${loc.latitude}&destLng=${loc.longitude}`
                         : ""
                     }`}
-                    className="shrink-0 text-xs font-semibold text-brand-600 hover:underline"
+                    className="shrink-0 text-xs font-semibold text-accent-700 hover:underline"
                   >
                     Plan &rarr;
                   </Link>
@@ -346,16 +460,16 @@ export function DashboardPage() {
         </div>
 
         <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-soft">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <History className="h-4 w-4 text-brand-600" />
+              <History className="h-4 w-4 text-accent-600" />
               <h2 className="text-base font-semibold text-navy-900">
                 Recent Journeys
               </h2>
             </div>
             <Link
               to="/trip-history"
-              className="text-xs font-semibold text-brand-600 hover:underline"
+              className="text-xs font-semibold text-accent-700 hover:underline"
             >
               View history &rarr;
             </Link>
@@ -404,7 +518,7 @@ export function DashboardPage() {
 
       <section className="grid gap-4 lg:grid-cols-3">
         <div className="space-y-4">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-soft">
+          <div className="rounded-2xl border border-accent-600/20 bg-white p-5 shadow-soft">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-sm font-semibold text-navy-900">
                 Parent Sharing Status
@@ -417,14 +531,20 @@ export function DashboardPage() {
             </div>
             <p className="mt-2 text-xs leading-relaxed text-slate-600">
               {dashboard.parent_sharing.is_active
-                ? `Sharing arrival checkpoints with ${
-                    dashboard.parent_sharing.guardian_name || "guardian"
+                ? `Sharing live arrival link${
+                    dashboard.parent_sharing.destination
+                      ? ` to ${dashboard.parent_sharing.destination}`
+                      : ""
+                  }${
+                    dashboard.parent_sharing.last_checkpoint
+                      ? ` (Latest: ${dashboard.parent_sharing.last_checkpoint})`
+                      : ""
                   }.`
-                : "No live trip is currently shared. Start Parent Arrival Buddy when travelling late or arriving in Chennai."}
+                : "No live trip is currently shared. Start consent-based Parent Buddy when travelling late or arriving in Chennai."}
             </p>
             <Link
               to="/parent-tracking"
-              className="mt-3 inline-block text-xs font-semibold text-brand-600 hover:underline"
+              className="mt-3 inline-block text-xs font-semibold text-accent-700 hover:underline"
             >
               Configure Parent Buddy &rarr;
             </Link>
@@ -445,15 +565,30 @@ export function DashboardPage() {
             <ul className="mt-3 space-y-2 text-xs text-slate-600">
               <li className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2">
                 <span>All-in-One Police / SOS</span>
-                <strong className="font-bold text-navy-900">112</strong>
+                <a href="tel:112" className="font-bold text-navy-900 hover:underline">
+                  112
+                </a>
               </li>
               <li className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2">
                 <span>TN Auto Overcharge Helpline</span>
-                <strong className="font-bold text-navy-900">1800 425 5430</strong>
+                <a
+                  href="tel:18004255430"
+                  className="font-bold text-navy-900 hover:underline"
+                >
+                  1800 425 5430
+                </a>
               </li>
               <li className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2">
                 <span>Medical Ambulance · Railway Help</span>
-                <strong className="font-bold text-navy-900">108 · 139</strong>
+                <span className="font-bold text-navy-900">
+                  <a href="tel:108" className="hover:underline">
+                    108
+                  </a>{" "}
+                  ·{" "}
+                  <a href="tel:139" className="hover:underline">
+                    139
+                  </a>
+                </span>
               </li>
             </ul>
           </div>

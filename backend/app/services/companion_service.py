@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.models.user import User
 from app.repositories.companion_repository import CompanionRepository
+from app.repositories.tracking_repository import TrackingRepository, ensure_utc
 from app.schemas.companion import (
     DashboardResponse,
     DashboardStudentSummary,
@@ -14,6 +15,7 @@ from app.schemas.companion import (
     SavedLocationCreate,
     SavedLocationResponse,
     SavedLocationUpdate,
+    TravelStatisticsSummary,
     TripCreateRequest,
     TripResponse,
 )
@@ -88,6 +90,15 @@ class CompanionService:
         recent_trips = self.repo.list_trips(user.id, limit=5)
         first_week = self.get_first_week_summary(user.id)
         parent_row = self.repo.get_parent_tracking_status(user.id)
+        stats_raw = self.repo.get_travel_statistics(user.id)
+
+        share_session = TrackingRepository(self.repo.db).get_latest_session_for_user(user.id)
+        session_active = bool(
+            share_session
+            and share_session.is_active
+            and ensure_utc(share_session.expires_at) > datetime.now(timezone.utc)
+        )
+        is_parent_active = session_active or bool(parent_row and parent_row.is_active)
 
         first_name = user.profile.full_name.split()[0]
         welcome = (
@@ -116,10 +127,21 @@ class CompanionService:
             ],
             first_week=first_week,
             parent_sharing=ParentSharingSummary(
-                is_active=bool(parent_row and parent_row.is_active),
-                guardian_name=parent_row.guardian_name if parent_row else None,
-                last_checkpoint=parent_row.last_checkpoint if parent_row else None,
+                is_active=is_parent_active,
+                guardian_name=(
+                    share_session.student_display_name
+                    if session_active and share_session
+                    else (parent_row.guardian_name if parent_row else None)
+                ),
+                last_checkpoint=(
+                    share_session.latest_location_label
+                    if session_active and share_session
+                    else (parent_row.last_checkpoint if parent_row else None)
+                ),
+                share_token=share_session.share_token if session_active and share_session else None,
+                destination=share_session.destination if session_active and share_session else None,
             ),
+            travel_stats=TravelStatisticsSummary(**stats_raw),
         )
 
     def list_locations(

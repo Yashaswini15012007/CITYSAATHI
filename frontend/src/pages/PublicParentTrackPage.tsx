@@ -151,6 +151,28 @@ export function PublicParentTrackPage() {
               }
               heightClassName="h-72 sm:h-96"
             />
+
+            <section className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 text-xs text-slate-600 shadow-soft sm:grid-cols-2">
+              <div>
+                <h2 className="text-sm font-semibold text-navy-900">
+                  Privacy Notice for Parents &amp; Guardians
+                </h2>
+                <p className="mt-1 leading-relaxed">
+                  This read-only tracking link auto-refreshes every 15 seconds and shares only what the student explicitly opted in to display. It expires automatically when the journey completes or sharing is stopped.
+                </p>
+              </div>
+              <div>
+                <h2 className="text-sm font-semibold text-navy-900">
+                  Official Chennai Emergency Helplines
+                </h2>
+                <p className="mt-1 leading-relaxed">
+                  Emergency Police SOS: <strong>112</strong> &middot; Medical Ambulance:{" "}
+                  <strong>108</strong> &middot; Indian Railways Help:{" "}
+                  <strong>139</strong> &middot; TN Auto Helpline:{" "}
+                  <strong>1800 425 5430</strong>
+                </p>
+              </div>
+            </section>
           </>
         )}
       </main>
